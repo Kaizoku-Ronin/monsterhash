@@ -1,0 +1,44 @@
+# ─── Python ───
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+
+# ─── Virtual envs ───
+venv/
+env/
+.venv/
+
+# ─── Test / coverage ───
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ─── Editors / OS ───
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ─── Rust ───
+/rust/target/
+**/target/
+Cargo.lock
+*.rlib
+*.rmeta
+*.d
+*.so
+*.dylib
+*.dll
+*.fingerprint/
+CACHEDIR.TAG
+invoked.timestamp
+
+# NOTE on Cargo.lock: for a *library* crate (this repo produces a
+# cdylib/rlib consumed by others) it is conventional to gitignore
+# Cargo.lock. If MonsterCore ever ships a binary, un-ignore it.

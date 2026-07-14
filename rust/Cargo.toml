@@ -1,0 +1,22 @@
+[package]
+name = "monstercore"
+version = "0.3.0"
+edition = "2021"
+description = "MonsterCore — fast, bit-exact native port of the MonsterHash SL(2,Z) sponge, with memory zeroization."
+license = "MIT"
+authors = ["Roger Tano — MTFT Research Program"]
+
+[lib]
+name = "monstercore"
+# rlib  -> usable from Rust tests/benches
+# cdylib-> C ABI shared object, loadable from Python via ctypes and from C via monstercore.h
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+zeroize = "=1.7.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
