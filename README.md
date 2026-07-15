@@ -21,6 +21,15 @@ MonsterHash is a **research** hash function. Read this before relying on it:
   These are documented, not hidden — see `cryptanalysis/`.
 - **v0.7** closes all three (Feistel-BS wrapper, nonlinear cross-mix, round-key
   mixer), verified in `cryptanalysis/02_patch_assessment_v07.md`.
+- **v0.8 (current)** raises the Feistel round count 3 → 4, buying the CCA
+  (strong-PRP) Luby–Rackoff margin instead of the CPA-only one — the hedge
+  against BS not being an ideal round function. **This changed every digest:
+  v0.8 is not compatible with v0.7.** See `CHANGELOG.md`.
+- The two 2026 memos in `cryptanalysis/` state the security argument
+  *conditionally and honestly*: Step-2 pseudorandomness reduces to a stated
+  **BS-PRF assumption** on the Burning Ship fold, and the cross-mix differentials
+  are contained only up to BS's differential probability `δ_d`. Neither memo
+  claims MonsterHash is secure.
 - **Two reviews have looked at this. Two reviews are not a commons.** Until an
   independent party who does not share the original authors' assumptions has
   reviewed it, **MonsterHash should not be used to protect anything of value.**
@@ -34,23 +43,28 @@ the most valuable contribution this project can receive.
 
 ```
 monsterhash/
+├── CHANGELOG.md                     # v0.8 breaking change: every digest moved
 ├── python/
 │   ├── mtft/
 │   │   ├── __init__.py
-│   │   └── monster_hash_v07.py    # reference implementation (v0.7, Feistel-BS)
-│   ├── monstercore.py             # ctypes bridge to the Rust .so
-│   ├── verify.py                  # bit-exactness harness
+│   │   ├── monster_hash_v08.py      # reference implementation (v0.8, 4-round Feistel-BS)
+│   │   └── monster_hash_v08_patch.py# standalone statement of the patched primitives
+│   ├── monstercore.py               # ctypes bridge to the Rust .so
+│   ├── verify.py                    # bit-exactness harness
+│   ├── benchmark_feistel_rounds.py  # 3-vs-4 round cost + diffusion evidence
 │   └── tests/
-│       └── reference_v07.json     # canonical test vectors
+│       └── reference_v08.json       # canonical test vectors (v0.8)
 ├── rust/
-│   ├── Cargo.toml
-│   ├── monstercore.h              # C ABI header
+│   ├── Cargo.toml                   # monstercore 0.4.0
+│   ├── monstercore.h                # C ABI header
 │   └── src/
-│       ├── lib.rs                 # MonsterCore — fast, bit-exact port
+│       ├── lib.rs                   # MonsterCore — fast, bit-exact port
 │       └── round_constants.rs
 ├── cryptanalysis/
-│   ├── 01_findings_v06.md         # "The Definitive Break" (v0.6)
-│   ├── 02_patch_assessment_v07.md # v0.7 patch verification
+│   ├── 01_findings_v06.md           # "The Definitive Break" (v0.6)
+│   ├── 02_patch_assessment_v07.md   # v0.7 patch verification
+│   ├── FEISTEL_BS_SECURITY_MEMO.md  # BS-PRF assumption + conditional reduction; the 3→4 decision
+│   ├── CROSS_MIX_CONTAINMENT_MEMO.md# conditional containment bound (≤ δ_d + 1/p)
 │   └── REMEDIATION_REPORT.md
 └── .github/workflows/ci.yml
 ```

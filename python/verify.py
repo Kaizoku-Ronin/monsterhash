@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-verify.py — prove the Rust core is bit-exact to the Python MonsterHash v0.7
+verify.py — prove the Rust core is bit-exact to the Python MonsterHash v0.8
 reference, and benchmark it.
 
 Run from python/ after building the Rust library (`cargo build --release` in
@@ -15,11 +15,11 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from mtft.monster_hash_v07 import MonsterHashV07  # noqa: E402
+from mtft.monster_hash_v08 import MonsterHashV08  # noqa: E402
 
 
 def py_hex(data: bytes, ob: int) -> str:
-    return MonsterHashV07(output_bits=min(ob, 512)).hexdigest(bytes(data))
+    return MonsterHashV08(output_bits=min(ob, 512)).hexdigest(bytes(data))
 
 
 def find_lib() -> str:
@@ -50,7 +50,7 @@ def main() -> int:
         return buf.raw.hex()
 
     fails = 0
-    ref = json.load(open(os.path.join(HERE, "tests", "reference_v07.json")))
+    ref = json.load(open(os.path.join(HERE, "tests", "reference_v08.json")))
     for v in ref["vectors"]:
         if mc(bytes.fromhex(v["inhex"]), v["ob"]) != v["out"]:
             fails += 1
@@ -84,7 +84,7 @@ def main() -> int:
     mbps = 1.0 / ((time.perf_counter() - t) / 10)
     print(f"throughput          : {mbps:.2f} MB/s")
 
-    print("\n" + ("BIT-EXACT v0.7 OK" if fails == 0 else f"*** {fails} MISMATCHES ***"))
+    print("\n" + ("BIT-EXACT v0.8 OK" if fails == 0 else f"*** {fails} MISMATCHES ***"))
     return 0 if fails == 0 else 1
 
 

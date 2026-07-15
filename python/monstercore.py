@@ -107,8 +107,8 @@ library_path: Optional[str] = getattr(_load, "path", None)
 
 
 def _python_hash(data: bytes, output_bits: int) -> bytes:
-    from mtft.monster_hash_v07 import MonsterHashV07
-    digest_int = MonsterHashV07(output_bits=min(output_bits, 512)).digest(bytes(data))
+    from mtft.monster_hash_v08 import MonsterHashV08
+    digest_int = MonsterHashV08(output_bits=min(output_bits, 512)).digest(bytes(data))
     return digest_int.to_bytes(output_bits // 8, "big")
 
 

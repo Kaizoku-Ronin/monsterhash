@@ -1,1 +1,1 @@
-from .monster_hash_v07 import MonsterHashV07
+from .monster_hash_v08 import MonsterHashV08

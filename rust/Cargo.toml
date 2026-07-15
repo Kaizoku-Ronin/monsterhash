@@ -1,6 +1,6 @@
 [package]
 name = "monstercore"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 description = "MonsterCore — fast, bit-exact native port of the MonsterHash SL(2,Z) sponge, with memory zeroization."
 license = "MIT"

@@ -1,18 +1,20 @@
-//! MonsterCore — fast, **bit-exact** native port of **MonsterHash v0.7**.
+//! MonsterCore — fast, **bit-exact** native port of **MonsterHash v0.8**.
 //!
-//! v0.7 is the patched construction that closes the three findings from the
-//! Kimi cryptanalysis (F1 broken permutation, F2 linear (a,c) channel, F3
-//! attacker-controlled round keys). This crate reproduces v0.7 byte-for-byte
-//! using native 128-bit arithmetic, and zeroizes sensitive intermediates.
+//! v0.8 is v0.7 with the Feistel-BS round count raised 3 → 4, for the CCA
+//! (strong-PRP) Luby–Rackoff margin (see `feistel_bs_step`). v0.7 in turn closed
+//! the three findings from the Kimi cryptanalysis (F1 broken permutation, F2
+//! linear (a,c) channel, F3 attacker-controlled round keys). This crate
+//! reproduces v0.8 byte-for-byte using native 128-bit arithmetic, and zeroizes
+//! sensitive intermediates.
 //!
-//! **v0.7 is NOT bit-compatible with v0.6.** The permutation and the absorb
-//! round-key derivation changed, so digests differ. This is an intentional
-//! security fix; any data hashed with v0.6 must be re-hashed.
+//! **v0.8 is NOT bit-compatible with v0.7 or v0.6.** The 4th Feistel round
+//! changes every digest. This is an intentional security margin; any data hashed
+//! with an earlier version must be re-hashed.
 //!
 //! ## Bit-exactness contract
 //!
 //! For every input, `monstercore::hash(data, bits)` returns identical bytes to
-//! the Python `MonsterHashV07(bits).digest`. The correctness-critical details:
+//! the Python `MonsterHashV08(bits).digest`. The correctness-critical details:
 //!
 //! * **Floored modulus.** Python `%` is always non-negative. Signed
 //!   intermediates arise from the `S^s·T^t` action matrix and the Burning-Ship
@@ -110,13 +112,15 @@ fn bs_fold(x: i128, y: i128) -> (i128, i128) {
 
 // ── v0.7 patched pieces ──────────────────────────────────────────────────
 
-/// FIX F1 — three-round Feistel with BS as the round function. Bijective by
-/// construction regardless of BS injectivity. Inputs in `[0, M61)`.
+/// FIX F1 — four-round Feistel with BS as the round function (v0.8; v0.7 used 3).
+/// Bijective by construction regardless of BS injectivity; 4 rounds buys the CCA
+/// (strong-PRP) Luby–Rackoff margin, the hedge against BS not being an ideal
+/// round function. See cryptanalysis/FEISTEL_BS_SECURITY_MEMO.md. Inputs in `[0, M61)`.
 #[inline(always)]
 fn feistel_bs_step(a: i128, b: i128, c: i128, d: i128) -> [i128; 4] {
     let (mut lx, mut ly) = (a, b);
     let (mut rx, mut ry) = (c, d);
-    for _ in 0..3 {
+    for _ in 0..4 {
         let (tx, ty) = bs_fold(rx, ry);
         let nrx = redp(lx + tx); // lx,tx in [0,M61) → sum < 2*M61
         let nry = redp(ly + ty);
@@ -313,10 +317,11 @@ pub unsafe extern "C" fn monstercore_hash(
     0
 }
 
-/// Packed version 0x00_MM_mm_pp → 0x00030000 for crate 0.3.0.
+/// Packed version 0x00_MM_mm_pp → 0x00000400 for crate 0.4.0.
+/// (v0.7 shipped 0x0003_0000, which this layout decodes as "3.0.0" — fixed in v0.8.)
 #[no_mangle]
 pub extern "C" fn monstercore_version() -> u32 {
-    0x0003_0000
+    0x0000_0400
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────

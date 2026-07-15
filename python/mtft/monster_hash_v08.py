@@ -1,19 +1,27 @@
 """
-MonsterHash v0.7 — complete reference digest.
+MonsterHash v0.8 — complete reference digest.
 
-The v0.7 patch (monster_hash_v07_patch.py) defines only the permutation and the
-round-key mixer. This module composes them into a full sponge digest, reusing the
-v0.6 skeleton unchanged:
+v0.8 = v0.7 with the Feistel-BS round count raised 3 -> 4. Nothing else changed.
+That single change alters EVERY digest: v0.8 is not compatible with v0.7.
+
+Why 4 rounds: Luby-Rackoff gives CPA security at 3 rounds and CCA (strong-PRP)
+security at 4, and BS is a fixed, public, deterministic round function rather
+than the random one the theorem assumes. A sponge permutation must be reasoned
+about in both directions, so 4 is the honest floor. The extra round costs ~26%
+of the isolated Feistel step (one of four steps) and leaves avalanche unchanged.
+See cryptanalysis/FEISTEL_BS_SECURITY_MEMO.md (section 7) for the full rationale.
+
+Composition (inherited from v0.7, which reused the v0.6 skeleton):
 
     - _init_state, _pad_and_block : identical to v0.6
-    - absorb : v0.6 injection, but round key = derive_round_key_v07(rc, r, block)
-               and the round permutation is permute_v07
-    - squeeze : v0.6 structure, but the round permutation is permute_v07
+    - absorb  : v0.6 injection, round key = derive_round_key_v07(rc, r, block)
+    - squeeze : v0.6 structure, round permutation = permute_v07
 
-This is the intended composition: v0.7 changes Step 2 (Feistel-BS), Step 3
-(cross_mix_v07), and the absorb key derivation; everything else is v0.6.
+Component functions keep their _v07 names because they are unchanged from v0.7;
+only the Feistel round count differs, and that is what makes this v0.8.
 
-This file is the BIT-EXACT reference for the Rust port (monstercore 0.3.0).
+This file is the BIT-EXACT reference for the Rust port (monstercore 0.4.0).
+Regenerate vectors:  cd python && python mtft/monster_hash_v08.py
 """
 from __future__ import annotations
 import math
@@ -85,7 +93,7 @@ def bs_fold(x, y, mod=_MODULUS):
 def feistel_bs_step(a, b, c, d, mod=_MODULUS):
     L = (a, b)
     R = (c, d)
-    for _ in range(3):
+    for _ in range(4):
         Tx, Ty = bs_fold(R[0], R[1], mod)
         new_R = ((L[0] + Tx) % mod, (L[1] + Ty) % mod)
         L, R = R, new_R
@@ -128,7 +136,7 @@ def permute_v07(state, round_key, mod=_MODULUS):
 
 
 # ── full sponge (v0.6 skeleton, v0.7 rounds) ─────────────────────────────
-class MonsterHashV07:
+class MonsterHashV08:
     ROUNDS = 13
 
     def __init__(self, output_bits: int = 256):
@@ -204,13 +212,13 @@ if __name__ == "__main__":
     for name, data in cases.items():
         for ob in (256, 512):
             vectors.append({"name": name, "ob": ob, "inhex": data.hex(),
-                            "out": MonsterHashV07(ob).hexdigest(data)})
+                            "out": MonsterHashV08(ob).hexdigest(data)})
     buf = bytes((i * 167 + 13) & 0xFF for i in range(4096))
     for ob in (256, 512):
         vectors.append({"name": "buf4k", "ob": ob, "inhex": buf.hex(),
-                        "out": MonsterHashV07(ob).hexdigest(buf)})
+                        "out": MonsterHashV08(ob).hexdigest(buf)})
     json.dump({"round_constants": rc, "vectors": vectors},
-              open(os.path.join(os.path.dirname(__file__), "reference_v07.json"), "w"), indent=0)
+              open(os.path.join(os.path.dirname(__file__), "..", "tests", "reference_v08.json"), "w"), indent=0)
     print("round constants:", len(rc))
     print("vectors:", len(vectors))
     print("empty/256:", vectors[0]["out"])
