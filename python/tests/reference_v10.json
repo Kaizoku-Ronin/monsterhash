@@ -1,0 +1,298 @@
+{
+ "spec": "MonsterHash v1.0 draft, 3 December 2026",
+ "p": "0x7fffffffffffffffffffffffffffffff",
+ "rounds": 16,
+ "iv": [
+  "0x0",
+  "0x0",
+  "0x302e312d68736148726574736e6f4d",
+  "0x20"
+ ],
+ "round_keys": [
+  {
+   "round": 0,
+   "rk": "0x58b90bfbea0f",
+   "s_exp": 4,
+   "t_exp": 64132,
+   "shift": 99,
+   "matrix": [
+    "0x1",
+    "0xfa84",
+    "0x0",
+    "0x1"
+   ]
+  },
+  {
+   "round": 1,
+   "rk": "0x9e372406f2718d11",
+   "s_exp": 2,
+   "t_exp": 25413,
+   "shift": 35,
+   "matrix": [
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffff9cba",
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe"
+   ]
+  },
+  {
+   "round": 2,
+   "rk": "0x3c6e4200e824d1e5",
+   "s_exp": 2,
+   "t_exp": 13434,
+   "shift": 46,
+   "matrix": [
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffffcb85",
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe"
+   ]
+  },
+  {
+   "round": 3,
+   "rk": "0xdaa63f4b77249b0a",
+   "s_exp": 3,
+   "t_exp": 9923,
+   "shift": 36,
+   "matrix": [
+    "0x0",
+    "0x1",
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffffd93c"
+   ]
+  },
+  {
+   "round": 4,
+   "rk": "0x78dce40a285943ac",
+   "s_exp": 1,
+   "t_exp": 20716,
+   "shift": 47,
+   "matrix": [
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x1",
+    "0x50ec"
+   ]
+  },
+  {
+   "round": 5,
+   "rk": "0x171527f8c2aa1e8d",
+   "s_exp": 2,
+   "t_exp": 34724,
+   "shift": 77,
+   "matrix": [
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffff785b",
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe"
+   ]
+  },
+  {
+   "round": 6,
+   "rk": "0xb54c2a7a1b1c8803",
+   "s_exp": 4,
+   "t_exp": 8705,
+   "shift": 42,
+   "matrix": [
+    "0x1",
+    "0x2201",
+    "0x0",
+    "0x1"
+   ]
+  },
+  {
+   "round": 7,
+   "rk": "0x5384e0b0bff9eb29",
+   "s_exp": 2,
+   "t_exp": 31435,
+   "shift": 65,
+   "matrix": [
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffff8534",
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe"
+   ]
+  },
+  {
+   "round": 8,
+   "rk": "0xf1ba46fee5c75e47",
+   "s_exp": 4,
+   "t_exp": 55186,
+   "shift": 60,
+   "matrix": [
+    "0x1",
+    "0xd792",
+    "0x0",
+    "0x1"
+   ]
+  },
+  {
+   "round": 9,
+   "rk": "0x8ff838bfdf4e1779",
+   "s_exp": 2,
+   "t_exp": 34271,
+   "shift": 58,
+   "matrix": [
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffff7a20",
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe"
+   ]
+  },
+  {
+   "round": 10,
+   "rk": "0x2e7b7d751a49f309",
+   "s_exp": 2,
+   "t_exp": 31939,
+   "shift": 49,
+   "matrix": [
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffff833c",
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe"
+   ]
+  },
+  {
+   "round": 11,
+   "rk": "0xce657a8f8e85134d",
+   "s_exp": 2,
+   "t_exp": 17620,
+   "shift": 92,
+   "matrix": [
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffffbb2b",
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe"
+   ]
+  },
+  {
+   "round": 12,
+   "rk": "0x66bb4b26effb662c",
+   "s_exp": 1,
+   "t_exp": 55692,
+   "shift": 99,
+   "matrix": [
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x1",
+    "0xd98c"
+   ]
+  },
+  {
+   "round": 13,
+   "rk": "0x8d176d27d33a71e",
+   "s_exp": 3,
+   "t_exp": 59848,
+   "shift": 77,
+   "matrix": [
+    "0x0",
+    "0x1",
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffff1637"
+   ]
+  },
+  {
+   "round": 14,
+   "rk": "0xa708f59b7b293822",
+   "s_exp": 3,
+   "t_exp": 19977,
+   "shift": 117,
+   "matrix": [
+    "0x0",
+    "0x1",
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x7fffffffffffffffffffffffffffb1f6"
+   ]
+  },
+  {
+   "round": 15,
+   "rk": "0x454090ac63ed6cf4",
+   "s_exp": 1,
+   "t_exp": 23358,
+   "shift": 24,
+   "matrix": [
+    "0x0",
+    "0x7ffffffffffffffffffffffffffffffe",
+    "0x1",
+    "0x5b3e"
+   ]
+  }
+ ],
+ "permutation": [
+  {
+   "input": [
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0"
+   ],
+   "output": [
+    "0x7dbdd8a4cee9d9b3e0d6004b0de3b15b",
+    "0x1c318581687fe2e680ee347748900a0",
+    "0x770687ab67ececa5b89722a8ef5db9ce",
+    "0x7aa076feae60fbf58d927448c1478110"
+   ]
+  },
+  {
+   "input": [
+    "0x0",
+    "0x0",
+    "0x302e312d68736148726574736e6f4d",
+    "0x20"
+   ],
+   "output": [
+    "0x7b87a510f83a07c65323c6b1dbb63a7b",
+    "0x42ab191d261ba8653d1d1000769bb206",
+    "0x644ecc9e9958cf3f4784c380676cd748",
+    "0x5e23d281a6fe98a38828d3eb79d7f59e"
+   ]
+  }
+ ],
+ "hash": [
+  {
+   "name": "empty",
+   "msg_hex": "",
+   "digest": "51d7d288795df9bd4649a3204ef7942165c8946538bdb68ceecdd84685dada42"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "digest": "91493b8242248b5c9b0af6f9f97a6723c677105b64b340c3fba6be38f8f0ec51"
+  },
+  {
+   "name": "MonsterHash",
+   "msg_hex": "4d6f6e7374657248617368",
+   "digest": "3b4c46e50b3e2c52896a4bfee0dc4d1be180062066ff3dbe04d2eb67681afd5d"
+  },
+  {
+   "name": "29 bytes 00..1c",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+   "digest": "5fecb88c79bf2ecf7bdc6cc9d7702806d0ad683ceb6ba375c7e15b4d9e8ab675"
+  },
+  {
+   "name": "30 bytes 00..1d",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d",
+   "digest": "0a76762ca969489047c929f7f9266e01093a12d4843e8a835e75fe000e666c64"
+  },
+  {
+   "name": "31 bytes 00..1e",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e",
+   "digest": "5cd83d8dfa9769bf28a45f51a931d929f5002e7b7bb00b6d13e5f2fc393a3302"
+  },
+  {
+   "name": "60 bytes 00..3b",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b",
+   "digest": "e70c51c494c196ee52f983060538704318922a61ca1ad30d0e74c6385650fe43"
+  },
+  {
+   "name": "quick brown fox",
+   "msg_hex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "digest": "addb1e09ee346837279cfc3adf06117706776158b672f67efe7f5631e45d3d51"
+  },
+  {
+   "name": "1000 bytes i mod 251",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6",
+   "digest": "da221fa9a98d50d1fa37c6215e93343ca0066d6350a5ba559a5f43a6f786e377"
+  }
+ ]
+}
