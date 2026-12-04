@@ -36,3 +36,6 @@ jobs:
       - name: Verify Rust matches the Python reference byte-for-byte (v1.0)
         working-directory: python
         run: python verify_v10.py
+      - name: Verify Rust matches the Python reference byte-for-byte (v1.0 modes)
+        working-directory: python
+        run: python verify_modes.py

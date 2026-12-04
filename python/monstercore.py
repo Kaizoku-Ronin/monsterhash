@@ -16,6 +16,13 @@ a 32-byte digest, native when the library has ``monstercore_hash_v10`` (crate
 ``mtft.monster_hash_v10``. ``monster_hash`` stays MonsterHash v0.8 for data
 already hashed with it; v1.0 digests differ from v0.8's on every input.
 
+**The v1.0 modes** (crate 0.6.0+): ``xof``, ``mac``, ``kdf``, ``stream_xor``,
+``aead_encrypt`` and ``aead_decrypt``, native when the library has them and passes
+a known-answer test, otherwise the Python reference ``mtft.monster_hash_modes``.
+``monster_hash_v10(data, output_bits)`` is the products' call: 256 gives the
+32-byte hash, any other positive multiple of 8 gives the XOF at that length.
+Keys must be at least 16 bytes (use 32); never reuse a nonce under one key.
+
 Usage
 -----
 Direct::
@@ -42,6 +49,8 @@ import sys
 from typing import Optional
 
 __all__ = ["monster_hash", "hexdigest", "monster_hash_v10", "hexdigest_v10",
+           "xof", "mac", "kdf", "stream_xor", "aead_encrypt", "aead_decrypt",
+           "USING_NATIVE_MODES",
            "USING_NATIVE", "USING_NATIVE_V10", "version", "library_path"]
 
 _VALID = (256, 512)
@@ -91,6 +100,18 @@ def _load() -> Optional[ctypes.CDLL]:
                         ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p,
                     ]
                     lib.monstercore_hash_v10.restype = ctypes.c_int
+                if hasattr(lib, "monstercore_xof"):
+                    u8p, sz = ctypes.c_char_p, ctypes.c_size_t
+                    lib.monstercore_xof.argtypes = [u8p, sz, u8p, sz, u8p, sz]
+                    lib.monstercore_mac.argtypes = [u8p, sz, u8p, sz, u8p, sz, u8p, sz]
+                    lib.monstercore_kdf.argtypes = [u8p, sz, u8p, sz, u8p, sz, u8p, sz, u8p, sz]
+                    lib.monstercore_stream_xor.argtypes = [u8p, sz, u8p, sz, u8p, sz, u8p, sz, u8p]
+                    lib.monstercore_aead_encrypt.argtypes = [u8p, sz, u8p, u8p, sz, u8p, sz, u8p]
+                    lib.monstercore_aead_decrypt.argtypes = [u8p, sz, u8p, sz, u8p, sz, u8p]
+                    for f in (lib.monstercore_xof, lib.monstercore_mac, lib.monstercore_kdf,
+                              lib.monstercore_stream_xor, lib.monstercore_aead_encrypt,
+                              lib.monstercore_aead_decrypt):
+                        f.restype = ctypes.c_int
                 _load.path = path  # type: ignore[attr-defined]
                 return lib
             except OSError:
@@ -132,9 +153,34 @@ def _v10_ok(lib: Optional[ctypes.CDLL]) -> bool:
     return _native_hash_v10(lib, b"abc").hex() == expected
 
 
+def _rc(rc: int, what: str) -> None:
+    if rc == -5:
+        raise ValueError("authentication failed")
+    if rc == -4:
+        raise ValueError(f"{what}: refused argument (key under 16 bytes, zero length, "
+                         "or packet under 48 bytes)")
+    if rc != 0:
+        raise ValueError(f"monstercore {what} failed (code {rc})")
+
+
+def _n_xof(lib: ctypes.CDLL, data: bytes, length: int, custom: bytes) -> bytes:
+    out = ctypes.create_string_buffer(max(length, 1))
+    _rc(lib.monstercore_xof(data, len(data), custom, len(custom), out, length), "xof")
+    return out.raw[:length]
+
+
+def _modes_ok(lib: Optional[ctypes.CDLL]) -> bool:
+    """Modes known-answer test (python/tests/reference_modes.json, XOF of "abc", 32 bytes)."""
+    if lib is None or not hasattr(lib, "monstercore_xof"):
+        return False
+    expected = "f28c5adb646742d6809cf950c5eab7a17f14b137c386535589d81339aedd662f"
+    return _n_xof(lib, b"abc", 32, b"").hex() == expected
+
+
 _LIB = _load()
 USING_NATIVE: bool = _v08_ok(_LIB)
 USING_NATIVE_V10: bool = _v10_ok(_LIB)
+USING_NATIVE_MODES: bool = _modes_ok(_LIB)
 library_path: Optional[str] = getattr(_load, "path", None)
 
 
@@ -157,12 +203,94 @@ def hexdigest(data: bytes, output_bits: int = 256) -> str:
     return monster_hash(data, output_bits).hex()
 
 
-def monster_hash_v10(data: bytes) -> bytes:
-    """MonsterHash v1.0: the 32-byte digest; native if available, else pure Python."""
+def monster_hash_v10(data: bytes, output_bits: int = 256) -> bytes:
+    """MonsterHash v1.0. 256 bits: the 32-byte digest (254 bits; bits 127 and 255
+    are 0). Any other positive multiple of 8: MonsterXOF-1.0 at that length, every
+    bit used. Native if available, else pure Python. A bad size raises."""
+    if output_bits != 256:
+        if output_bits <= 0 or output_bits % 8:
+            raise ValueError("output_bits must be a positive multiple of 8")
+        return xof(data, output_bits // 8)
     if USING_NATIVE_V10:
         return _native_hash_v10(_LIB, data)  # type: ignore[arg-type]
     from mtft.monster_hash_v10 import monsterhash
     return monsterhash(bytes(data))
+
+
+def _ref():
+    from mtft import monster_hash_modes
+    return monster_hash_modes
+
+
+def xof(data: bytes, length: int, custom: bytes = b"") -> bytes:
+    """MonsterXOF-1.0: `length` bytes; outputs of different lengths are unrelated."""
+    data, custom = bytes(data), bytes(custom)
+    if USING_NATIVE_MODES:
+        return _n_xof(_LIB, data, length, custom)  # type: ignore[arg-type]
+    return _ref().xof(data, length, custom)
+
+
+def mac(key: bytes, msg: bytes, length: int = 32, custom: bytes = b"") -> bytes:
+    """MonsterMAC-1.0: the `length`-byte tag of `msg` under `key` (at least 16 bytes)."""
+    key, msg, custom = bytes(key), bytes(msg), bytes(custom)
+    if USING_NATIVE_MODES:
+        out = ctypes.create_string_buffer(max(length, 1))
+        _rc(_LIB.monstercore_mac(key, len(key), custom, len(custom), msg, len(msg),  # type: ignore[union-attr]
+                                 out, length), "mac")
+        return out.raw[:length]
+    return _ref().mac(key, msg, length, custom)
+
+
+def kdf(key: bytes, info: bytes = b"", length: int = 32, custom: bytes = b"",
+        salt: bytes = b"") -> bytes:
+    """MonsterKDF-1.0: `length` bytes of key material. Not a password hash: run
+    passwords through Argon2id first."""
+    key, info, custom, salt = bytes(key), bytes(info), bytes(custom), bytes(salt)
+    if USING_NATIVE_MODES:
+        out = ctypes.create_string_buffer(max(length, 1))
+        _rc(_LIB.monstercore_kdf(key, len(key), custom, len(custom), salt, len(salt),  # type: ignore[union-attr]
+                                 info, len(info), out, length), "kdf")
+        return out.raw[:length]
+    return _ref().kdf(key, info, length, custom, salt)
+
+
+def stream_xor(key: bytes, nonce: bytes, data: bytes, custom: bytes = b"") -> bytes:
+    """MonsterSTR-1.0: `data` XOR the keystream for (key, nonce). Encrypts or
+    decrypts; never reuse a nonce under one key. Does not authenticate."""
+    key, nonce, data, custom = bytes(key), bytes(nonce), bytes(data), bytes(custom)
+    if USING_NATIVE_MODES:
+        out = ctypes.create_string_buffer(max(len(data), 1))
+        _rc(_LIB.monstercore_stream_xor(key, len(key), custom, len(custom), nonce,  # type: ignore[union-attr]
+                                        len(nonce), data, len(data), out), "stream_xor")
+        return out.raw[:len(data)]
+    return _ref().stream_xor(key, nonce, data, custom)
+
+
+def aead_encrypt(key: bytes, nonce: bytes, plaintext: bytes, ad: bytes = b"") -> bytes:
+    """MonsterAEAD-1.0: nonce (16) || ciphertext || tag (32)."""
+    key, nonce, plaintext, ad = bytes(key), bytes(nonce), bytes(plaintext), bytes(ad)
+    if len(nonce) != 16:
+        raise ValueError("nonce must be 16 bytes")
+    if USING_NATIVE_MODES:
+        out = ctypes.create_string_buffer(len(plaintext) + 48)
+        _rc(_LIB.monstercore_aead_encrypt(key, len(key), nonce, ad, len(ad), plaintext,  # type: ignore[union-attr]
+                                          len(plaintext), out), "aead_encrypt")
+        return out.raw
+    return _ref().aead_encrypt(key, nonce, plaintext, ad)
+
+
+def aead_decrypt(key: bytes, packet: bytes, ad: bytes = b"") -> bytes:
+    """Verify and decrypt a MonsterAEAD-1.0 packet; raises ValueError if it does
+    not authenticate."""
+    key, packet, ad = bytes(key), bytes(packet), bytes(ad)
+    if len(packet) < 48:
+        raise ValueError("packet too short")
+    if USING_NATIVE_MODES:
+        out = ctypes.create_string_buffer(max(len(packet) - 48, 1))
+        _rc(_LIB.monstercore_aead_decrypt(key, len(key), ad, len(ad), packet,  # type: ignore[union-attr]
+                                          len(packet), out), "aead_decrypt")
+        return out.raw[:len(packet) - 48]
+    return _ref().aead_decrypt(key, packet, ad)
 
 
 def hexdigest_v10(data: bytes) -> str:
@@ -184,3 +312,5 @@ if __name__ == "__main__":
     print(f"hash(b'abc',256) : {hexdigest(b'abc', 256)}")
     print(f"native v1.0      : {USING_NATIVE_V10}")
     print(f"v1.0 hash(b'abc'): {hexdigest_v10(b'abc')}")
+    print(f"native modes     : {USING_NATIVE_MODES}")
+    print(f"XOF(b'abc', 32)  : {xof(b'abc', 32).hex()}")
