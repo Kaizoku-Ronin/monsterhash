@@ -34,7 +34,34 @@ The spec, the Lean proofs (bijection, padding, trail bounds) and the round-count
 experiments will be published in [monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN). v1.0 is **not** compatible
 with v0.8; v0.8 stays available unchanged for data already hashed with it.
 
-### Added
+### Added: the v1.0 modes (monstercore 0.6.0; proposal of 4 December 2026)
+
+Four modes on the same permutation, each with its own tag and output length in the
+capacity, so they are separated from each other and from the hash:
+
+| Mode | Tag | Absorbs | Output |
+|---|---|---|---|
+| XOF | `MonsterXOF-1.0` | enc(S) ‖ M | any length, every bit used |
+| MAC | `MonsterMAC-1.0` | keyblock(K) ‖ enc(S) ‖ M | tag of any length |
+| KDF | `MonsterKDF-1.0` | keyblock(K) ‖ enc(S) ‖ enc(salt) ‖ info | key material |
+| Stream | `MonsterSTR-1.0` | keyblock(K) ‖ enc(S) ‖ enc(nonce) | unbounded keystream |
+
+They squeeze 30 bytes per permutation call (the low 15 bytes of each rate word),
+so no output bit is fixed: unlike the 32-byte hash, whose bits 127 and 255 are 0.
+**MonsterAEAD-1.0** is encrypt-then-MAC from them, wire format nonce (16) ‖
+ciphertext ‖ tag (32). Keys must be at least 16 bytes (use 32); a nonce must
+never repeat under one key. The 32-byte hash is unchanged.
+
+- `rust/src/modes.rs`: the modes and the AEAD recipe, branch-free, zeroized on
+  drop; C ABI `monstercore_xof`, `monstercore_mac`, `monstercore_kdf`,
+  `monstercore_stream_xor`, `monstercore_aead_encrypt`, `monstercore_aead_decrypt`.
+- `python/mtft/monster_hash_modes.py`, the reference; `python/tests/reference_modes.json`,
+  its vectors; `python/verify_modes.py`, the native-vs-reference check (also in CI).
+- In the Python bridge: `xof`, `mac`, `kdf`, `stream_xor`, `aead_encrypt`,
+  `aead_decrypt`, and `monster_hash_v10(data, output_bits)`: 256 gives the hash,
+  any other multiple of 8 the XOF at that length.
+
+### Added: v1.0 (monstercore 0.5.0)
 - `rust/src/v10.rs` (monstercore 0.5.0): v1.0, branch-free, with a streaming
   hasher; C ABI `monstercore_hash_v10`; tests for every vector, the inverse
   permutation, field arithmetic and streaming.

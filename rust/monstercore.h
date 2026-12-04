@@ -50,7 +50,47 @@ int32_t monstercore_hash(const uint8_t *data, size_t data_len,
  */
 int32_t monstercore_hash_v10(const uint8_t *data, size_t data_len, uint8_t *out);
 
-/* Packed version number: 0x00_MM_mm_pp. 0.5.0 -> 0x00000500. */
+/* MonsterHash v1.0 modes (crate 0.6.0): XOF, MAC, KDF, keystream, and the
+ * MonsterAEAD-1.0 recipe. Keys must be at least 16 bytes (use 32); a nonce must
+ * never repeat under one key. Every function returns:
+ *    0  success
+ *   -2  an input pointer is NULL while its length is nonzero
+ *   -3  out is NULL
+ *   -4  a refused argument: key under 16 bytes, zero output length,
+ *       or an AEAD packet shorter than 48 bytes
+ *   -5  the AEAD tag does not verify (nothing is written)
+ */
+int32_t monstercore_xof(const uint8_t *data, size_t data_len,
+                        const uint8_t *custom, size_t custom_len,
+                        uint8_t *out, size_t out_len);
+int32_t monstercore_mac(const uint8_t *key, size_t key_len,
+                        const uint8_t *custom, size_t custom_len,
+                        const uint8_t *msg, size_t msg_len,
+                        uint8_t *out, size_t out_len);
+int32_t monstercore_kdf(const uint8_t *key, size_t key_len,
+                        const uint8_t *custom, size_t custom_len,
+                        const uint8_t *salt, size_t salt_len,
+                        const uint8_t *info, size_t info_len,
+                        uint8_t *out, size_t out_len);
+/* out holds data_len bytes and may equal data. */
+int32_t monstercore_stream_xor(const uint8_t *key, size_t key_len,
+                               const uint8_t *custom, size_t custom_len,
+                               const uint8_t *nonce, size_t nonce_len,
+                               const uint8_t *data, size_t data_len,
+                               uint8_t *out);
+/* nonce is 16 bytes; out holds pt_len + 48 bytes: nonce || ciphertext || tag. */
+int32_t monstercore_aead_encrypt(const uint8_t *key, size_t key_len,
+                                 const uint8_t *nonce,
+                                 const uint8_t *ad, size_t ad_len,
+                                 const uint8_t *pt, size_t pt_len,
+                                 uint8_t *out);
+/* out holds packet_len - 48 bytes. */
+int32_t monstercore_aead_decrypt(const uint8_t *key, size_t key_len,
+                                 const uint8_t *ad, size_t ad_len,
+                                 const uint8_t *packet, size_t packet_len,
+                                 uint8_t *out);
+
+/* Packed version number: 0x00_MM_mm_pp. 0.6.0 -> 0x00000600. */
 uint32_t monstercore_version(void);
 
 #ifdef __cplusplus

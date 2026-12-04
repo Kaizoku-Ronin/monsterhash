@@ -38,6 +38,7 @@ use zeroize::Zeroize;
 
 include!("round_constants.rs"); // pub const ROUND_CONSTANTS: [u64; 13]
 
+pub mod modes;
 pub mod v10;
 
 const MODULUS: i128 = (1i128 << 61) - 1;
@@ -354,11 +355,225 @@ pub unsafe extern "C" fn monstercore_hash_v10(
     0
 }
 
-/// Packed version 0x00_MM_mm_pp → 0x00000500 for crate 0.5.0 (adds v1.0).
+// ── C ABI for the v1.0 modes (monstercore 0.6.0) ──────────────────────────
+//
+// Every function returns 0 on success; -2 if an input pointer is null while its
+// length is nonzero; -3 if the output pointer is null; -4 for an argument the
+// mode refuses (key shorter than 16 bytes, zero output length, AEAD nonce not
+// 16 bytes, AEAD packet shorter than 48 bytes); -5 if an AEAD tag does not
+// verify. Inputs and outputs may overlap only where a function says so.
+
+/// `ptr[..len]`, or the empty slice for `len == 0`; `None` for a null pointer
+/// with `len > 0`.
+unsafe fn ffi_in<'a>(ptr: *const u8, len: usize) -> Option<&'a [u8]> {
+    if len == 0 {
+        Some(&[])
+    } else if ptr.is_null() {
+        None
+    } else {
+        Some(std::slice::from_raw_parts(ptr, len))
+    }
+}
+
+fn ffi_err(e: modes::ModeError) -> i32 {
+    match e {
+        modes::ModeError::AuthFailed => -5,
+        _ => -4,
+    }
+}
+
+/// Copy `v` into `out` (which holds `v.len()` bytes) and zeroize `v`. An empty
+/// `v` writes nothing, so `out` may then be null.
+unsafe fn ffi_out(mut v: Vec<u8>, out: *mut u8) -> i32 {
+    if !v.is_empty() {
+        std::ptr::copy(v.as_ptr(), out, v.len());
+    }
+    v.zeroize();
+    0
+}
+
+macro_rules! ffi_try_in {
+    ($p:expr, $n:expr) => {
+        match ffi_in($p, $n) {
+            Some(s) => s,
+            None => return -2,
+        }
+    };
+}
+
+/// MonsterXOF-1.0: write `out_len` bytes of XOF(data, custom) into `out`.
+///
+/// # Safety
+/// Each input pointer points to its length in readable bytes (or is null iff
+/// that length is 0); `out` points to `out_len` writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_xof(
+    data: *const u8,
+    data_len: usize,
+    custom: *const u8,
+    custom_len: usize,
+    out: *mut u8,
+    out_len: usize,
+) -> i32 {
+    let data = ffi_try_in!(data, data_len);
+    let custom = ffi_try_in!(custom, custom_len);
+    if out.is_null() {
+        return -3;
+    }
+    match modes::xof(data, out_len, custom) {
+        Ok(v) => ffi_out(v, out),
+        Err(e) => ffi_err(e),
+    }
+}
+
+/// MonsterMAC-1.0: write the `out_len`-byte tag of `msg` under `key` into `out`.
+///
+/// # Safety
+/// As [`monstercore_xof`].
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_mac(
+    key: *const u8,
+    key_len: usize,
+    custom: *const u8,
+    custom_len: usize,
+    msg: *const u8,
+    msg_len: usize,
+    out: *mut u8,
+    out_len: usize,
+) -> i32 {
+    let key = ffi_try_in!(key, key_len);
+    let custom = ffi_try_in!(custom, custom_len);
+    let msg = ffi_try_in!(msg, msg_len);
+    if out.is_null() {
+        return -3;
+    }
+    match modes::mac(key, msg, out_len, custom) {
+        Ok(v) => ffi_out(v, out),
+        Err(e) => ffi_err(e),
+    }
+}
+
+/// MonsterKDF-1.0: write `out_len` bytes of key material into `out`.
+///
+/// # Safety
+/// As [`monstercore_xof`].
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_kdf(
+    key: *const u8,
+    key_len: usize,
+    custom: *const u8,
+    custom_len: usize,
+    salt: *const u8,
+    salt_len: usize,
+    info: *const u8,
+    info_len: usize,
+    out: *mut u8,
+    out_len: usize,
+) -> i32 {
+    let key = ffi_try_in!(key, key_len);
+    let custom = ffi_try_in!(custom, custom_len);
+    let salt = ffi_try_in!(salt, salt_len);
+    let info = ffi_try_in!(info, info_len);
+    if out.is_null() {
+        return -3;
+    }
+    match modes::kdf(key, info, out_len, custom, salt) {
+        Ok(v) => ffi_out(v, out),
+        Err(e) => ffi_err(e),
+    }
+}
+
+/// MonsterSTR-1.0: write `data` XOR the keystream for `(key, nonce)` into `out`
+/// (`data_len` bytes). `out` may equal `data`.
+///
+/// # Safety
+/// As [`monstercore_xof`], with `out` holding `data_len` writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_stream_xor(
+    key: *const u8,
+    key_len: usize,
+    custom: *const u8,
+    custom_len: usize,
+    nonce: *const u8,
+    nonce_len: usize,
+    data: *const u8,
+    data_len: usize,
+    out: *mut u8,
+) -> i32 {
+    let key = ffi_try_in!(key, key_len);
+    let custom = ffi_try_in!(custom, custom_len);
+    let nonce = ffi_try_in!(nonce, nonce_len);
+    let data = ffi_try_in!(data, data_len);
+    if out.is_null() && data_len != 0 {
+        return -3;
+    }
+    match modes::stream_xor(key, nonce, data, custom) {
+        Ok(v) => ffi_out(v, out),
+        Err(e) => ffi_err(e),
+    }
+}
+
+/// MonsterAEAD-1.0: write nonce (16) ‖ ciphertext ‖ tag (32) into `out`, which
+/// holds `pt_len + 48` bytes. A nonce must never repeat under one key.
+///
+/// # Safety
+/// As [`monstercore_xof`]; `nonce` points to 16 readable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_aead_encrypt(
+    key: *const u8,
+    key_len: usize,
+    nonce: *const u8,
+    ad: *const u8,
+    ad_len: usize,
+    pt: *const u8,
+    pt_len: usize,
+    out: *mut u8,
+) -> i32 {
+    let key = ffi_try_in!(key, key_len);
+    let nonce = ffi_try_in!(nonce, modes::NONCE_BYTES);
+    let ad = ffi_try_in!(ad, ad_len);
+    let pt = ffi_try_in!(pt, pt_len);
+    if out.is_null() {
+        return -3;
+    }
+    match modes::aead_encrypt(key, nonce, pt, ad) {
+        Ok(v) => ffi_out(v, out),
+        Err(e) => ffi_err(e),
+    }
+}
+
+/// Verify and decrypt a MonsterAEAD-1.0 packet into `out`, which holds
+/// `packet_len - 48` bytes. Returns -5, writing nothing, if the tag does not verify.
+///
+/// # Safety
+/// As [`monstercore_xof`].
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_aead_decrypt(
+    key: *const u8,
+    key_len: usize,
+    ad: *const u8,
+    ad_len: usize,
+    packet: *const u8,
+    packet_len: usize,
+    out: *mut u8,
+) -> i32 {
+    let key = ffi_try_in!(key, key_len);
+    let ad = ffi_try_in!(ad, ad_len);
+    let packet = ffi_try_in!(packet, packet_len);
+    if out.is_null() && packet_len > modes::NONCE_BYTES + modes::AEAD_TAG_BYTES {
+        return -3;
+    }
+    match modes::aead_decrypt(key, packet, ad) {
+        Ok(v) => ffi_out(v, out),
+        Err(e) => ffi_err(e),
+    }
+}
+
+/// Packed version 0x00_MM_mm_pp → 0x00000600 for crate 0.6.0 (adds the v1.0 modes).
 /// (v0.7 shipped 0x0003_0000, which this layout decodes as "3.0.0" — fixed in v0.8.)
 #[no_mangle]
 pub extern "C" fn monstercore_version() -> u32 {
-    0x0000_0500
+    0x0000_0600
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────

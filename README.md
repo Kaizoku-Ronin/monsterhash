@@ -54,21 +54,25 @@ monsterhash/
 │   ├── mtft/
 │   │   ├── __init__.py
 │   │   ├── monster_hash_v10.py      # reference implementation (v1.0, sponge over 2^127 - 1)
+│   │   ├── monster_hash_modes.py    # reference for v1.0's XOF, MAC, KDF, stream and AEAD
 │   │   ├── monster_hash_v08.py      # reference implementation (v0.8, 4-round Feistel-BS)
 │   │   └── monster_hash_v08_patch.py# standalone statement of the patched primitives
 │   ├── monstercore.py               # ctypes bridge to the Rust .so
 │   ├── verify.py                    # bit-exactness harness (v0.8)
 │   ├── verify_v10.py                # bit-exactness harness (v1.0)
+│   ├── verify_modes.py              # bit-exactness harness (v1.0 modes)
 │   ├── benchmark_feistel_rounds.py  # 3-vs-4 round cost + diffusion evidence
 │   └── tests/
 │       ├── reference_v10.json       # canonical test vectors (v1.0)
+│       ├── reference_modes.json     # canonical test vectors (v1.0 modes)
 │       └── reference_v08.json       # canonical test vectors (v0.8)
 ├── rust/
-│   ├── Cargo.toml                   # monstercore 0.5.0
+│   ├── Cargo.toml                   # monstercore 0.6.0
 │   ├── monstercore.h                # C ABI header
 │   └── src/
 │       ├── lib.rs                   # MonsterCore — v0.8 and the C ABI
 │       ├── v10.rs                   # MonsterHash v1.0, branch-free, with its tests
+│       ├── modes.rs                 # v1.0's XOF, MAC, KDF, stream and AEAD, with tests
 │       └── round_constants.rs
 ├── cryptanalysis/
 │   ├── 01_findings_v06.md           # "The Definitive Break" (v0.6)
@@ -94,6 +98,7 @@ cd rust && cargo build --release && cargo test --release
 # Verify bit-exactness against the Python reference
 cd ../python && python verify.py      # v0.8: 18/18 vectors, 1000/1000 random, 80/80 padding
 python verify_v10.py                  # v1.0: 9/9 vectors, 2000/2000 random
+python verify_modes.py                # v1.0 modes: 32/32 vectors, 1500/1500 random
 ```
 
 v1.0 from Rust: `monstercore::v10::hash(data)` or the streaming
@@ -102,6 +107,17 @@ Python: `monstercore.monster_hash_v10(data)`. Its arithmetic has no
 data-dependent branches, so its running time should not depend on the data;
 check the compiled code on each target before hashing secrets. On one x86-64 core it hashes
 about 10 MB/s, nearly twice v0.8's speed.
+
+v1.0's modes (`monstercore::modes`, monstercore 0.6.0) run the same permutation as
+a sponge with their own tags: `xof`, `mac` (and the reusable `Mac`), `kdf`,
+`stream_xor` and the `stream_reader` keystream, and the MonsterAEAD-1.0 recipe
+`aead_encrypt` / `aead_decrypt` (nonce 16 bytes, tag 32). Unlike the 32-byte
+hash, their outputs have no fixed bits, so use them for keys, keystreams and any
+output that needs every bit. From C: `monstercore_xof`, `monstercore_mac`,
+`monstercore_kdf`, `monstercore_stream_xor`, `monstercore_aead_encrypt`,
+`monstercore_aead_decrypt`; from Python: `monstercore.xof`, `mac`, `kdf`,
+`stream_xor`, `aead_encrypt`, `aead_decrypt`. Keys must be at least 16 bytes (use
+32), and a nonce must never repeat under one key.
 
 ### Cross-compiling for Android (Tier-A deployment)
 
