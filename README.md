@@ -98,8 +98,9 @@ python verify_v10.py                  # v1.0: 9/9 vectors, 2000/2000 random
 
 v1.0 from Rust: `monstercore::v10::hash(data)` or the streaming
 `monstercore::v10::MonsterHashV10`; from C: `monstercore_hash_v10`; from
-Python: `monstercore.monster_hash_v10(data)`. Its arithmetic is branch-free, so
-the running time does not depend on the data. On one x86-64 core it hashes
+Python: `monstercore.monster_hash_v10(data)`. Its arithmetic has no
+data-dependent branches, so its running time should not depend on the data;
+check the compiled code on each target before hashing secrets. On one x86-64 core it hashes
 about 10 MB/s, nearly twice v0.8's speed.
 
 ### Cross-compiling for Android (Tier-A deployment)
