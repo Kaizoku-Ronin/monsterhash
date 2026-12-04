@@ -31,7 +31,7 @@ MonsterHash v1.0 is a **true sponge** over the prime field 𝔽ₚ, p = 2¹²⁷
   255 are always 0); generic security about 2¹²⁷.
 
 The spec, the Lean proofs (bijection, padding, trail bounds) and the round-count
-experiments are in [monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN). v1.0 is **not** compatible
+experiments will be published in [monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN). v1.0 is **not** compatible
 with v0.8; v0.8 stays available unchanged for data already hashed with it.
 
 ### Added

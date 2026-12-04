@@ -23,8 +23,8 @@ MonsterHash is a **research** hash function. Read this before relying on it:
   mixer), verified in `cryptanalysis/02_patch_assessment_v07.md`.
 - **v1.0 (draft spec, 3 December 2026)** is a true sponge over 2¹²⁷ − 1: one
   fixed 16-round permutation, a 254-bit capacity, a 32-byte digest, about 2¹²⁷
-  generic security. Its permutation has machine-checked bounds in Lean
-  ([monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN)), and its round count comes from algebraic-attack experiments. It is in `rust/src/v10.rs` and `python/mtft/monster_hash_v10.py`.
+  generic security. Its permutation has machine-checked bounds in Lean, to be
+  published in [monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN), and its round count comes from algebraic-attack experiments. It is in `rust/src/v10.rs` and `python/mtft/monster_hash_v10.py`.
   **Every v1.0 digest differs from v0.8's;** v0.8 stays available for data
   already hashed with it.
 - **v0.8** raises the Feistel round count 3 → 4, buying the CCA
