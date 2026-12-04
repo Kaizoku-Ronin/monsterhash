@@ -1,0 +1,276 @@
+{
+ "spec": "MonsterHash v1.0 modes, proposal of 4 December 2026",
+ "tags": {
+  "hash": {
+   "ascii": "MonsterHash-1.0",
+   "word": "0x302e312d68736148726574736e6f4d"
+  },
+  "xof": {
+   "ascii": "MonsterXOF-1.0",
+   "word": "0x302e312d464f58726574736e6f4d"
+  },
+  "mac": {
+   "ascii": "MonsterMAC-1.0",
+   "word": "0x302e312d43414d726574736e6f4d"
+  },
+  "kdf": {
+   "ascii": "MonsterKDF-1.0",
+   "word": "0x302e312d46444b726574736e6f4d"
+  },
+  "stream": {
+   "ascii": "MonsterSTR-1.0",
+   "word": "0x302e312d525453726574736e6f4d"
+  }
+ },
+ "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "xof": [
+  {
+   "name": "empty",
+   "msg_hex": "",
+   "custom": "",
+   "length": 20,
+   "out": "fe93ce5ce9db6da749d46bf1994142574deaebd8"
+  },
+  {
+   "name": "empty",
+   "msg_hex": "",
+   "custom": "",
+   "length": 32,
+   "out": "fb1ab96040416cf11fc9d71fa8eef4b5dc95f9601ba1a75fe338aacca0eba9a2"
+  },
+  {
+   "name": "empty",
+   "msg_hex": "",
+   "custom": "",
+   "length": 64,
+   "out": "1475e71c6c57ba56acee71d622e22258561844d14d2e2e0759116cef5f27e5d4988c43ce20e1263ecceefc8fe5b18a44086dacb3af992441aa23f3babf8cf87c"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "custom": "",
+   "length": 20,
+   "out": "fdb2cfbb04190c8f043adf43e7d28ea5c4ea3d0a"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "custom": "",
+   "length": 32,
+   "out": "f28c5adb646742d6809cf950c5eab7a17f14b137c386535589d81339aedd662f"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "custom": "",
+   "length": 64,
+   "out": "86ecd42366b50265795227c0fee715cd0c5f5a97b68a8bda3e1084025ebf8ed99e92b91c2f309597ff74fbf76c17e8d06f8b5e5d957e3a5ae6ef3cdd0fb438b8"
+  },
+  {
+   "name": "29 bytes 00..1c",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+   "custom": "",
+   "length": 20,
+   "out": "1af571e2fc53a4bf801372e7bfc42b3d81949024"
+  },
+  {
+   "name": "29 bytes 00..1c",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+   "custom": "",
+   "length": 32,
+   "out": "c1fc4774b1eefc0198a2a95efd6a07bf35f419471020cb3c134de250fb5cd29b"
+  },
+  {
+   "name": "29 bytes 00..1c",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+   "custom": "",
+   "length": 64,
+   "out": "158e5e0f6d358352bcd88849bdec60843bda90ed1763e5fda87a005946765f6ebf5dc66f0425fbed19a818340e2ed41e2721c521ab1f813c482de641fb25118a"
+  },
+  {
+   "name": "30 bytes 00..1d",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d",
+   "custom": "",
+   "length": 20,
+   "out": "f43ff6cdc86f9ea88226dbe1a15f0dcad6b5ceb2"
+  },
+  {
+   "name": "30 bytes 00..1d",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d",
+   "custom": "",
+   "length": 32,
+   "out": "baedcd9ae97f637f62079ea1fd644dc59e2abc4a30668e669280f69dae82b86f"
+  },
+  {
+   "name": "30 bytes 00..1d",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d",
+   "custom": "",
+   "length": 64,
+   "out": "8e156ca3eb5d18a8f50b1b95b518462f56a5b4867bc88d593734580ba60dd02874f3926490c7628f37641c2738b1f0dd257e38422fe9738866d28d7d72e4a331"
+  },
+  {
+   "name": "quick brown fox",
+   "msg_hex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "custom": "",
+   "length": 20,
+   "out": "bdffe310f719ee3b3b45fda7b52c4dc02a36df13"
+  },
+  {
+   "name": "quick brown fox",
+   "msg_hex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "custom": "",
+   "length": 32,
+   "out": "ac99bf832fab872f361a4423992458a352b25523bacb0ee7ed313b456edd7d87"
+  },
+  {
+   "name": "quick brown fox",
+   "msg_hex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "custom": "",
+   "length": 64,
+   "out": "3aa6d9a80aa7b7bb4190dff3ed104a40048df03b327df3e9541da367b0fae6ff248badd06f42488c62434ad8134a05c549caf5675d0550f50e3cc4cccfb0a937"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "custom": "MoonBeam",
+   "length": 32,
+   "out": "f9c0a887755b3d2031066ae2dac29cd14e9df560c73ae5e3e043de06e09f25b5"
+  }
+ ],
+ "xof_unbounded_64": [
+  {
+   "name": "empty",
+   "msg_hex": "",
+   "out": "4e712b4e0e843cf854e591fafb2d3945fbd7a5f3678e22606db19b63339147b10dcde2bfaaf9e510bcaa58bf1ab02c9125d3c81355b40335ccccdcbb726cef0c"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "out": "0d2666b2fd2ae4729e5373dfca3d567d2813092b9fba45f2ae0b2b045e60020221e846e6d870bddaa386e3494e3c89f5044e27454a51429b88c4d9556f523aef"
+  },
+  {
+   "name": "29 bytes 00..1c",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+   "out": "27b307d460edf132b15c96221d64263835c5b465f7d4ddb84a84c78698e9401f262e2dce2fe80409cf93338f865aa13c98c5fc61e80f691615496d891308912f"
+  },
+  {
+   "name": "30 bytes 00..1d",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d",
+   "out": "0c23aef1b72bf696db3b96463a1259ccd1eaea271b28d6d55d53f902c70042a76275368041eac1b28eb183d7dfd4fa657ee124fad516db43e098f22407db96e3"
+  },
+  {
+   "name": "quick brown fox",
+   "msg_hex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "out": "7151ffc35df1a010568e1ef2168f58b02a8a19eb9ac60933fd3ab15afbe19ede999f89cf3a8b40eaaf5e2d763592e4c79a4f76b47f4b661557ea93c9160c1ec2"
+  }
+ ],
+ "mac": [
+  {
+   "name": "empty",
+   "msg_hex": "",
+   "custom": "MonsterShield",
+   "length": 32,
+   "out": "dc43e15bf26a9f078cbe7839d5233cb325b4c057cffc46f45a11fa732bb72833"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "custom": "MonsterShield",
+   "length": 32,
+   "out": "7965773713c91a990d428666f1a145b7c97ee715133cf841ebbaebdf352b58d8"
+  },
+  {
+   "name": "29 bytes 00..1c",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+   "custom": "MonsterShield",
+   "length": 32,
+   "out": "e4524fbd886a242047a44d5b1c18be7c5088765ba1f1f13d6c00eb0578461613"
+  },
+  {
+   "name": "30 bytes 00..1d",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d",
+   "custom": "MonsterShield",
+   "length": 32,
+   "out": "9e1310a288c2b3d2668df732885e178c4e5b281a71383fb9ecb821e4583ae56d"
+  },
+  {
+   "name": "quick brown fox",
+   "msg_hex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "custom": "MonsterShield",
+   "length": 32,
+   "out": "43332e63546cf8f1918e950a811474be6207f89a156323291916c09e8ff5342d"
+  }
+ ],
+ "kdf": [
+  {
+   "info": "",
+   "salt": "",
+   "custom": "",
+   "length": 32,
+   "out": "92fda86e41742b9342392d021e57d43119dfdf3aeabd4f0c76a7b781e6685bf3"
+  },
+  {
+   "info": "session",
+   "salt": "salt",
+   "custom": "",
+   "length": 32,
+   "out": "5526df12bc407d10afb241c6a3016ef8f97b1b5224d402e0bd064fda30a1a77b"
+  },
+  {
+   "info": "session",
+   "salt": "salt",
+   "custom": "",
+   "length": 64,
+   "out": "882e438215664824aad88c1bef02111cf3246f7b00660e522352ba41520d21704581463536dda8f840c99510764114b819b56d1e5c10038b0354748247a89c6d"
+  }
+ ],
+ "stream": [
+  {
+   "nonce_hex": "",
+   "custom": "",
+   "length": 64,
+   "out": "9a7353e34608c656abd8c365ebe3e7c28c56bfe04f0814218de81cf201d10cd8bc2cc52121ed976649c6995b963b0e2b6c44d07d2a88cf11fb7e8f3fc7cc33d1"
+  },
+  {
+   "nonce_hex": "00000000000000000000000000000000",
+   "custom": "",
+   "length": 64,
+   "out": "c66ba47811057029a0d81b4f2864709a8fc3392eb72f2c1b032b225fc1add8deaef425d1b0d68e98112a8a28d4d195e89cef8e20e662c77e35f8d5672e8dec58"
+  }
+ ],
+ "shim_512": [
+  {
+   "name": "empty",
+   "msg_hex": "",
+   "out": "1475e71c6c57ba56acee71d622e22258561844d14d2e2e0759116cef5f27e5d4988c43ce20e1263ecceefc8fe5b18a44086dacb3af992441aa23f3babf8cf87c"
+  },
+  {
+   "name": "abc",
+   "msg_hex": "616263",
+   "out": "86ecd42366b50265795227c0fee715cd0c5f5a97b68a8bda3e1084025ebf8ed99e92b91c2f309597ff74fbf76c17e8d06f8b5e5d957e3a5ae6ef3cdd0fb438b8"
+  },
+  {
+   "name": "29 bytes 00..1c",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+   "out": "158e5e0f6d358352bcd88849bdec60843bda90ed1763e5fda87a005946765f6ebf5dc66f0425fbed19a818340e2ed41e2721c521ab1f813c482de641fb25118a"
+  },
+  {
+   "name": "30 bytes 00..1d",
+   "msg_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d",
+   "out": "8e156ca3eb5d18a8f50b1b95b518462f56a5b4867bc88d593734580ba60dd02874f3926490c7628f37641c2738b1f0dd257e38422fe9738866d28d7d72e4a331"
+  },
+  {
+   "name": "quick brown fox",
+   "msg_hex": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+   "out": "3aa6d9a80aa7b7bb4190dff3ed104a40048df03b327df3e9541da367b0fae6ff248badd06f42488c62434ad8134a05c549caf5675d0550f50e3cc4cccfb0a937"
+  }
+ ],
+ "aead": [
+  {
+   "nonce_hex": "000102030405060708090a0b0c0d0e0f",
+   "ad": "block_height=143",
+   "pt_hex": "313936383833206973207468652064696d656e73696f6e206f6620746865204d6f6e73746572277320736d616c6c65737420666169746866756c20726570726573656e746174696f6e",
+   "packet": "000102030405060708090a0b0c0d0e0f84421c3092eb3cff3ca34705847b7acd462e6ad8cd307ae2c07cf8a61fea9e1c1e25b568249877e8dc3825c31890c4ed080afe2db9d4ea87f1d14f47b5c2287e725081f9053af6fea67263f9d4d83a2e07e8a546291b4d5d15fe953784fd17edadf67907f855ce30d2"
+  }
+ ]
+}

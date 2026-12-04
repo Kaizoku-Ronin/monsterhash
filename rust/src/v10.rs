@@ -69,7 +69,7 @@ fn reduce(x: u128) -> u128 {
 }
 
 #[inline(always)]
-fn add(a: u128, b: u128) -> u128 {
+pub(crate) fn add(a: u128, b: u128) -> u128 {
     reduce(a + b)
 }
 
@@ -215,7 +215,7 @@ pub const IV: [u128; 4] = [0, 0, tag_le(), DIGEST_BYTES as u128];
 
 /// Fifteen bytes, little-endian.
 #[inline(always)]
-fn le15(b: &[u8]) -> u128 {
+pub(crate) fn le15(b: &[u8]) -> u128 {
     let mut v = 0u128;
     for j in (0..15).rev() {
         v = (v << 8) | b[j] as u128;
