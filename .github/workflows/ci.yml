@@ -19,7 +19,7 @@ jobs:
           cargo test --release
 
   bit-exactness:
-    name: Bit-exactness (Rust vs Python v0.7)
+    name: Bit-exactness (Rust vs Python, v0.8 and v1.0)
     runs-on: ubuntu-latest
     needs: rust
     steps:
@@ -30,6 +30,9 @@ jobs:
       - name: Build Rust library
         working-directory: rust
         run: cargo build --release
-      - name: Verify Rust matches the Python reference byte-for-byte
+      - name: Verify Rust matches the Python reference byte-for-byte (v0.8)
         working-directory: python
         run: python verify.py
+      - name: Verify Rust matches the Python reference byte-for-byte (v1.0)
+        working-directory: python
+        run: python verify_v10.py

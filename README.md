@@ -21,7 +21,13 @@ MonsterHash is a **research** hash function. Read this before relying on it:
   These are documented, not hidden — see `cryptanalysis/`.
 - **v0.7** closes all three (Feistel-BS wrapper, nonlinear cross-mix, round-key
   mixer), verified in `cryptanalysis/02_patch_assessment_v07.md`.
-- **v0.8 (current)** raises the Feistel round count 3 → 4, buying the CCA
+- **v1.0 (draft spec, 3 December 2026)** is a true sponge over 2¹²⁷ − 1: one
+  fixed 16-round permutation, a 254-bit capacity, a 32-byte digest, about 2¹²⁷
+  generic security. Its permutation has machine-checked bounds in Lean, to be
+  published in [monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN), and its round count comes from algebraic-attack experiments. It is in `rust/src/v10.rs` and `python/mtft/monster_hash_v10.py`.
+  **Every v1.0 digest differs from v0.8's;** v0.8 stays available for data
+  already hashed with it.
+- **v0.8** raises the Feistel round count 3 → 4, buying the CCA
   (strong-PRP) Luby–Rackoff margin instead of the CPA-only one — the hedge
   against BS not being an ideal round function. **This changed every digest:
   v0.8 is not compatible with v0.7.** See `CHANGELOG.md`.
@@ -43,22 +49,26 @@ the most valuable contribution this project can receive.
 
 ```
 monsterhash/
-├── CHANGELOG.md                     # v0.8 breaking change: every digest moved
+├── CHANGELOG.md                     # v1.0 and v0.8: each moved every digest
 ├── python/
 │   ├── mtft/
 │   │   ├── __init__.py
+│   │   ├── monster_hash_v10.py      # reference implementation (v1.0, sponge over 2^127 - 1)
 │   │   ├── monster_hash_v08.py      # reference implementation (v0.8, 4-round Feistel-BS)
 │   │   └── monster_hash_v08_patch.py# standalone statement of the patched primitives
 │   ├── monstercore.py               # ctypes bridge to the Rust .so
-│   ├── verify.py                    # bit-exactness harness
+│   ├── verify.py                    # bit-exactness harness (v0.8)
+│   ├── verify_v10.py                # bit-exactness harness (v1.0)
 │   ├── benchmark_feistel_rounds.py  # 3-vs-4 round cost + diffusion evidence
 │   └── tests/
+│       ├── reference_v10.json       # canonical test vectors (v1.0)
 │       └── reference_v08.json       # canonical test vectors (v0.8)
 ├── rust/
-│   ├── Cargo.toml                   # monstercore 0.4.0
+│   ├── Cargo.toml                   # monstercore 0.5.0
 │   ├── monstercore.h                # C ABI header
 │   └── src/
-│       ├── lib.rs                   # MonsterCore — fast, bit-exact port
+│       ├── lib.rs                   # MonsterCore — v0.8 and the C ABI
+│       ├── v10.rs                   # MonsterHash v1.0, branch-free, with its tests
 │       └── round_constants.rs
 ├── cryptanalysis/
 │   ├── 01_findings_v06.md           # "The Definitive Break" (v0.6)
@@ -82,8 +92,16 @@ bytes for every input, enforced by `verify.py` in CI.
 cd rust && cargo build --release && cargo test --release
 
 # Verify bit-exactness against the Python reference
-cd ../python && python verify.py      # 18/18 vectors, 1000/1000 random, 80/80 padding
+cd ../python && python verify.py      # v0.8: 18/18 vectors, 1000/1000 random, 80/80 padding
+python verify_v10.py                  # v1.0: 9/9 vectors, 2000/2000 random
 ```
+
+v1.0 from Rust: `monstercore::v10::hash(data)` or the streaming
+`monstercore::v10::MonsterHashV10`; from C: `monstercore_hash_v10`; from
+Python: `monstercore.monster_hash_v10(data)`. Its arithmetic has no
+data-dependent branches, so its running time should not depend on the data;
+check the compiled code on each target before hashing secrets. On one x86-64 core it hashes
+about 10 MB/s, nearly twice v0.8's speed.
 
 ### Cross-compiling for Android (Tier-A deployment)
 

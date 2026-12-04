@@ -10,8 +10,43 @@ Hash the empty string at 256 bits. Filenames lie; digests don't.
 
 | Version | `H("")` at 256 bits |
 |---|---|
-| **v0.8** | `67d291f5d94942077c4f24adf74e437e5f2fd0dd22d2e5f2a4178075e9b54b6f` |
+| **v1.0** | `51d7d288795df9bd4649a3204ef7942165c8946538bdb68ceecdd84685dada42` |
+| v0.8 | `67d291f5d94942077c4f24adf74e437e5f2fd0dd22d2e5f2a4178075e9b54b6f` |
 | v0.7 | `c82be06f71620cb77a1e45895216b1b330f84fafe5c2d236fcca118958806c0d` |
+
+---
+
+## [1.0.0] — unreleased (draft spec of 3 December 2026)
+
+### ⚠️ Breaking: a new construction, every digest changed
+
+MonsterHash v1.0 is a **true sponge** over the prime field 𝔽ₚ, p = 2¹²⁷ − 1:
+
+- one fixed permutation: 16 rounds of v0.8's round with 127-bit words, under 16
+  fixed round keys (v0.8's round constants with the message block set to 0);
+- rate 2 words (30 message bytes per block), capacity 2 words (254 bits), added
+  into by addition mod p, never XOR;
+- padding: one `0x01` byte, then zero bytes to a multiple of 30;
+- a 32-byte digest (the rate words, 16 bytes each, little-endian; bits 127 and
+  255 are always 0); generic security about 2¹²⁷.
+
+The spec, the Lean proofs (bijection, padding, trail bounds) and the round-count
+experiments will be published in [monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN). v1.0 is **not** compatible
+with v0.8; v0.8 stays available unchanged for data already hashed with it.
+
+### Added
+- `rust/src/v10.rs` (monstercore 0.5.0): v1.0, branch-free, with a streaming
+  hasher; C ABI `monstercore_hash_v10`; tests for every vector, the inverse
+  permutation, field arithmetic and streaming.
+- `python/mtft/monster_hash_v10.py`, the reference; `python/tests/reference_v10.json`,
+  its vectors; `python/verify_v10.py`, the native-vs-reference check (also in CI).
+- `monstercore.monster_hash_v10` in the Python bridge.
+
+### Fixed
+- `python/monstercore.py` checked the native core against a stale "abc"
+  digest (`cbe66f47…`, not v0.8's `115d281b…`), so it silently fell back to
+  pure Python. It now checks v0.8 and v1.0 separately against their reference
+  vectors, and finds the library in `rust/target/release`.
 
 ---
 

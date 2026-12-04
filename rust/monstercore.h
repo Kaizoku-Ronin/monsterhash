@@ -37,7 +37,20 @@ extern "C" {
 int32_t monstercore_hash(const uint8_t *data, size_t data_len,
                          uint32_t output_bits, uint8_t *out);
 
-/* Packed version number: 0x00_MM_mm_pp. 0.3.0 -> 0x00030000. */
+/* MonsterHash v1.0 (true sponge over 2^127 - 1): write the 32-byte digest of
+ * `data` (`data_len` bytes) into `out` (caller-allocated, at least 32 bytes).
+ * Bits 127 and 255 of the digest (the top bits of bytes 15 and 31) are always 0.
+ *
+ * Returns:
+ *    0  success
+ *   -2  data is NULL while data_len != 0
+ *   -3  out is NULL
+ *
+ * Not compatible with monstercore_hash (v0.8): every digest differs.
+ */
+int32_t monstercore_hash_v10(const uint8_t *data, size_t data_len, uint8_t *out);
+
+/* Packed version number: 0x00_MM_mm_pp. 0.5.0 -> 0x00000500. */
 uint32_t monstercore_version(void);
 
 #ifdef __cplusplus

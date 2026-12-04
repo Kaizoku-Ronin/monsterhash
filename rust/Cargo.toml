@@ -1,8 +1,8 @@
 [package]
 name = "monstercore"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
-description = "MonsterCore — fast, bit-exact native port of the MonsterHash SL(2,Z) sponge, with memory zeroization."
+description = "MonsterCore — fast, bit-exact native port of MonsterHash v1.0 (true sponge over 2^127 - 1) and v0.8, with memory zeroization."
 license = "MIT"
 authors = ["Roger Tano — MTFT Research Program"]
 
