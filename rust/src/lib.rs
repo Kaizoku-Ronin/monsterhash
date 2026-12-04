@@ -1,4 +1,10 @@
-//! MonsterCore — fast, **bit-exact** native port of **MonsterHash v0.8**.
+//! MonsterCore — fast, **bit-exact** native port of **MonsterHash**.
+//!
+//! * [`v10`] — **MonsterHash v1.0**, the true sponge over 2¹²⁷ − 1
+//!   (`v10::hash`, the streaming `v10::MonsterHashV10`, C ABI
+//!   `monstercore_hash_v10`). Use this for new data.
+//! * [`hash`] and `monstercore_hash` — **MonsterHash v0.8**, kept unchanged for
+//!   data already hashed with it. The rest of this page describes v0.8.
 //!
 //! v0.8 is v0.7 with the Feistel-BS round count raised 3 → 4, for the CCA
 //! (strong-PRP) Luby–Rackoff margin (see `feistel_bs_step`). v0.7 in turn closed
@@ -31,6 +37,8 @@
 use zeroize::Zeroize;
 
 include!("round_constants.rs"); // pub const ROUND_CONSTANTS: [u64; 13]
+
+pub mod v10;
 
 const MODULUS: i128 = (1i128 << 61) - 1;
 const OUTPUT_MOD: i128 = (1i128 << 64) - 59;
@@ -317,11 +325,40 @@ pub unsafe extern "C" fn monstercore_hash(
     0
 }
 
-/// Packed version 0x00_MM_mm_pp → 0x00000400 for crate 0.4.0.
+/// Write the 32-byte MonsterHash v1.0 digest of `data` into `out`.
+/// Returns 0 on success; -2 null data with len>0, -3 null out.
+///
+/// # Safety
+/// `data` points to `data_len` readable bytes (or null iff `data_len==0`);
+/// `out` points to ≥ 32 writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_hash_v10(
+    data: *const u8,
+    data_len: usize,
+    out: *mut u8,
+) -> i32 {
+    if data.is_null() && data_len != 0 {
+        return -2;
+    }
+    if out.is_null() {
+        return -3;
+    }
+    let slice: &[u8] = if data_len == 0 {
+        &[]
+    } else {
+        std::slice::from_raw_parts(data, data_len)
+    };
+    let mut digest = v10::hash(slice);
+    std::ptr::copy_nonoverlapping(digest.as_ptr(), out, digest.len());
+    digest.zeroize();
+    0
+}
+
+/// Packed version 0x00_MM_mm_pp → 0x00000500 for crate 0.5.0 (adds v1.0).
 /// (v0.7 shipped 0x0003_0000, which this layout decodes as "3.0.0" — fixed in v0.8.)
 #[no_mangle]
 pub extern "C" fn monstercore_version() -> u32 {
-    0x0000_0400
+    0x0000_0500
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────
