@@ -16,6 +16,12 @@ a 32-byte digest, native when the library has ``monstercore_hash_v10`` (crate
 ``mtft.monster_hash_v10``. ``monster_hash`` stays MonsterHash v0.8 for data
 already hashed with it; v1.0 digests differ from v0.8's on every input.
 
+**MonsterHash-521** (crate 0.7.0+), the high-security tier over 2^521 - 1, is
+``monster_hash_521(data, digest_bytes)``: a 64-byte digest (claim 2^256) by
+default, or 32 bytes (claim 2^128). Native when the library has
+``monstercore_hash_521`` and passes its known-answer test, otherwise the Python
+reference ``mtft.monster_hash_521``.
+
 **The v1.0 modes** (crate 0.6.0+): ``xof``, ``mac``, ``kdf``, ``stream_xor``,
 ``aead_encrypt`` and ``aead_decrypt``, native when the library has them and passes
 a known-answer test, otherwise the Python reference ``mtft.monster_hash_modes``.
@@ -49,8 +55,9 @@ import sys
 from typing import Optional
 
 __all__ = ["monster_hash", "hexdigest", "monster_hash_v10", "hexdigest_v10",
+           "monster_hash_521", "hexdigest_521",
            "xof", "mac", "kdf", "stream_xor", "aead_encrypt", "aead_decrypt",
-           "USING_NATIVE_MODES",
+           "USING_NATIVE_MODES", "USING_NATIVE_521",
            "USING_NATIVE", "USING_NATIVE_V10", "version", "library_path"]
 
 _VALID = (256, 512)
@@ -100,6 +107,11 @@ def _load() -> Optional[ctypes.CDLL]:
                         ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p,
                     ]
                     lib.monstercore_hash_v10.restype = ctypes.c_int
+                if hasattr(lib, "monstercore_hash_521"):
+                    lib.monstercore_hash_521.argtypes = [
+                        ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_char_p,
+                    ]
+                    lib.monstercore_hash_521.restype = ctypes.c_int
                 if hasattr(lib, "monstercore_xof"):
                     u8p, sz = ctypes.c_char_p, ctypes.c_size_t
                     lib.monstercore_xof.argtypes = [u8p, sz, u8p, sz, u8p, sz]
@@ -153,6 +165,26 @@ def _v10_ok(lib: Optional[ctypes.CDLL]) -> bool:
     return _native_hash_v10(lib, b"abc").hex() == expected
 
 
+def _native_hash_521(lib: ctypes.CDLL, data: bytes, digest_bytes: int) -> bytes:
+    buf = ctypes.create_string_buffer(digest_bytes)
+    rc = lib.monstercore_hash_521(bytes(data), len(data), digest_bytes, buf)
+    if rc != 0:
+        raise ValueError(f"monstercore_hash_521 failed (code {rc})")
+    return buf.raw
+
+
+def _v521_ok(lib: Optional[ctypes.CDLL]) -> bool:
+    """MonsterHash-521 known-answer test (python/tests/reference_521.json, "abc",
+    both digest lengths)."""
+    if lib is None or not hasattr(lib, "monstercore_hash_521"):
+        return False
+    expected64 = ("49955e8a861d75fd7b056db99f53631e66da8d9db2cd54c6355626e6b405d6ef"
+                  "cdbc61aa43e5362bd96e967d1c437a59341534a4e5ab13652787579a63314292")
+    expected32 = "c7772ac9d34ca8eb674da83eeebb801c1edf76cfea6da9772108a74eae79daff"
+    return (_native_hash_521(lib, b"abc", 64).hex() == expected64
+            and _native_hash_521(lib, b"abc", 32).hex() == expected32)
+
+
 def _rc(rc: int, what: str) -> None:
     if rc == -5:
         raise ValueError("authentication failed")
@@ -180,6 +212,7 @@ def _modes_ok(lib: Optional[ctypes.CDLL]) -> bool:
 _LIB = _load()
 USING_NATIVE: bool = _v08_ok(_LIB)
 USING_NATIVE_V10: bool = _v10_ok(_LIB)
+USING_NATIVE_521: bool = _v521_ok(_LIB)
 USING_NATIVE_MODES: bool = _modes_ok(_LIB)
 library_path: Optional[str] = getattr(_load, "path", None)
 
@@ -215,6 +248,22 @@ def monster_hash_v10(data: bytes, output_bits: int = 256) -> bytes:
         return _native_hash_v10(_LIB, data)  # type: ignore[arg-type]
     from mtft.monster_hash_v10 import monsterhash
     return monsterhash(bytes(data))
+
+
+def monster_hash_521(data: bytes, digest_bytes: int = 64) -> bytes:
+    """MonsterHash-521, the high-security tier: the 64-byte digest (claim 2^256),
+    or the 32-byte option (claim 2^128). The two lengths give unrelated digests.
+    Native if available, else pure Python. Any other length raises."""
+    if digest_bytes not in (32, 64):
+        raise ValueError("digest_bytes must be 32 or 64")
+    if USING_NATIVE_521:
+        return _native_hash_521(_LIB, data, digest_bytes)  # type: ignore[arg-type]
+    from mtft.monster_hash_521 import monsterhash521
+    return monsterhash521(bytes(data), digest_bytes)
+
+
+def hexdigest_521(data: bytes, digest_bytes: int = 64) -> str:
+    return monster_hash_521(data, digest_bytes).hex()
 
 
 def _ref():
@@ -312,5 +361,8 @@ if __name__ == "__main__":
     print(f"hash(b'abc',256) : {hexdigest(b'abc', 256)}")
     print(f"native v1.0      : {USING_NATIVE_V10}")
     print(f"v1.0 hash(b'abc'): {hexdigest_v10(b'abc')}")
+    print(f"native 521       : {USING_NATIVE_521}")
+    print(f"521 hash(b'abc') : {hexdigest_521(b'abc')}")
+    print(f"521/32 (b'abc')  : {hexdigest_521(b'abc', 32)}")
     print(f"native modes     : {USING_NATIVE_MODES}")
     print(f"XOF(b'abc', 32)  : {xof(b'abc', 32).hex()}")

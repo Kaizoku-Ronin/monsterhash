@@ -50,6 +50,20 @@ int32_t monstercore_hash(const uint8_t *data, size_t data_len,
  */
 int32_t monstercore_hash_v10(const uint8_t *data, size_t data_len, uint8_t *out);
 
+/* MonsterHash-521 (crate 0.7.0), the high-security tier: v1.0's sponge over
+ * 2^521 - 1 with 29 rounds. Writes the digest_len-byte digest of data into out:
+ * 64 bytes (claim 2^256), or 32 bytes as an option (claim 2^128). The two
+ * lengths give unrelated digests.
+ *
+ * Returns:
+ *    0  success
+ *   -1  digest_len is neither 32 nor 64
+ *   -2  data is NULL while data_len != 0
+ *   -3  out is NULL
+ */
+int32_t monstercore_hash_521(const uint8_t *data, size_t data_len, size_t digest_len,
+                             uint8_t *out);
+
 /* MonsterHash v1.0 modes (crate 0.6.0): XOF, MAC, KDF, keystream, and the
  * MonsterAEAD-1.0 recipe. Keys must be at least 16 bytes (use 32); a nonce must
  * never repeat under one key. Every function returns:
@@ -90,7 +104,7 @@ int32_t monstercore_aead_decrypt(const uint8_t *key, size_t key_len,
                                  const uint8_t *packet, size_t packet_len,
                                  uint8_t *out);
 
-/* Packed version number: 0x00_MM_mm_pp. 0.6.0 -> 0x00000600. */
+/* Packed version number: 0x00_MM_mm_pp. 0.7.0 -> 0x00000700. */
 uint32_t monstercore_version(void);
 
 #ifdef __cplusplus

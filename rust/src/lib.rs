@@ -3,6 +3,10 @@
 //! * [`v10`] — **MonsterHash v1.0**, the true sponge over 2¹²⁷ − 1
 //!   (`v10::hash`, the streaming `v10::MonsterHashV10`, C ABI
 //!   `monstercore_hash_v10`). Use this for new data.
+//! * [`v521`] — **MonsterHash-521**, the high-security tier: the same sponge
+//!   over 2⁵²¹ − 1 with 29 rounds and a 64-byte digest, or 32 bytes as an
+//!   option (`v521::hash`, `v521::hash32`, the streaming
+//!   `v521::MonsterHash521`, C ABI `monstercore_hash_521`).
 //! * [`hash`] and `monstercore_hash` — **MonsterHash v0.8**, kept unchanged for
 //!   data already hashed with it. The rest of this page describes v0.8.
 //!
@@ -40,6 +44,7 @@ include!("round_constants.rs"); // pub const ROUND_CONSTANTS: [u64; 13]
 
 pub mod modes;
 pub mod v10;
+pub mod v521;
 
 const MODULUS: i128 = (1i128 << 61) - 1;
 const OUTPUT_MOD: i128 = (1i128 << 64) - 59;
@@ -355,6 +360,38 @@ pub unsafe extern "C" fn monstercore_hash_v10(
     0
 }
 
+/// Write the MonsterHash-521 digest of `data` into `out`: `digest_len` bytes,
+/// 64 or 32. Returns 0 on success; -1 for any other `digest_len`; -2 null data
+/// with len>0; -3 null out.
+///
+/// # Safety
+/// `data` points to `data_len` readable bytes (or null iff `data_len==0`);
+/// `out` points to ≥ `digest_len` writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn monstercore_hash_521(
+    data: *const u8,
+    data_len: usize,
+    digest_len: usize,
+    out: *mut u8,
+) -> i32 {
+    let Some(mut h) = v521::MonsterHash521::with_digest_len(digest_len) else {
+        return -1;
+    };
+    if data.is_null() && data_len != 0 {
+        return -2;
+    }
+    if out.is_null() {
+        return -3;
+    }
+    if data_len != 0 {
+        h.update(std::slice::from_raw_parts(data, data_len));
+    }
+    let mut digest = h.finalize();
+    std::ptr::copy_nonoverlapping(digest.as_ptr(), out, digest.len());
+    digest.zeroize();
+    0
+}
+
 // ── C ABI for the v1.0 modes (monstercore 0.6.0) ──────────────────────────
 //
 // Every function returns 0 on success; -2 if an input pointer is null while its
@@ -569,11 +606,11 @@ pub unsafe extern "C" fn monstercore_aead_decrypt(
     }
 }
 
-/// Packed version 0x00_MM_mm_pp → 0x00000600 for crate 0.6.0 (adds the v1.0 modes).
+/// Packed version 0x00_MM_mm_pp → 0x00000700 for crate 0.7.0 (adds MonsterHash-521).
 /// (v0.7 shipped 0x0003_0000, which this layout decodes as "3.0.0" — fixed in v0.8.)
 #[no_mangle]
 pub extern "C" fn monstercore_version() -> u32 {
-    0x0000_0600
+    0x0000_0700
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────
@@ -590,6 +627,21 @@ mod tests {
     fn output_lengths() {
         assert_eq!(hash(b"abc", 256).len(), 32);
         assert_eq!(hash(b"abc", 512).len(), 64);
+    }
+
+    #[test]
+    fn hash_521_c_abi() {
+        let mut out = [0u8; 64];
+        unsafe {
+            assert_eq!(monstercore_hash_521(b"abc".as_ptr(), 3, 64, out.as_mut_ptr()), 0);
+            assert_eq!(out, v521::hash(b"abc"));
+            assert_eq!(monstercore_hash_521(std::ptr::null(), 0, 32, out.as_mut_ptr()), 0);
+            assert_eq!(out[..32], v521::hash32(b"")[..]);
+            assert_eq!(monstercore_hash_521(b"abc".as_ptr(), 3, 48, out.as_mut_ptr()), -1);
+            assert_eq!(monstercore_hash_521(std::ptr::null(), 3, 64, out.as_mut_ptr()), -2);
+            assert_eq!(monstercore_hash_521(b"abc".as_ptr(), 3, 64, std::ptr::null_mut()), -3);
+        }
+        assert_eq!(monstercore_version(), 0x0000_0700);
     }
 
     #[test]

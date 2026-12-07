@@ -14,6 +14,10 @@ Hash the empty string at 256 bits. Filenames lie; digests don't.
 | v0.8 | `67d291f5d94942077c4f24adf74e437e5f2fd0dd22d2e5f2a4178075e9b54b6f` |
 | v0.7 | `c82be06f71620cb77a1e45895216b1b330f84fafe5c2d236fcca118958806c0d` |
 
+MonsterHash-521 is a separate function, not a version: `H("")` is
+`b2784f01137509fa…` with its 64-byte digest and `91b9ff9d04b36998…` with the
+32-byte option.
+
 ---
 
 ## [1.0.0] — unreleased (draft spec of 3 December 2026)
@@ -33,6 +37,31 @@ MonsterHash v1.0 is a **true sponge** over the prime field 𝔽ₚ, p = 2¹²⁷
 The spec, the Lean proofs (bijection, padding, trail bounds) and the round-count
 experiments will be published in [monsterhash-LEAN](https://github.com/Kaizoku-Ronin/monsterhash-LEAN). v1.0 is **not** compatible
 with v0.8; v0.8 stays available unchanged for data already hashed with it.
+
+### Added: MonsterHash-521 (monstercore 0.7.0; draft spec of 7 December 2026)
+
+The high-security tier: v1.0's construction over 2⁵²¹ − 1, the field of NIST
+P-521. Everything not listed here is as in v1.0.
+
+- 29 rounds under 29 fixed keys derived as v1.0's (the first 16 have v1.0's
+  matrices), with rotation amounts of 5 to 516 bits;
+- rate 2 words (130 message bytes per block, 65 per word), capacity 2 words
+  (1042 bits); padding to a multiple of 130 bytes;
+- a 64-byte digest, or 32 bytes as an option: the low half-length bytes of `a`,
+  then of `b`. The length sits in the capacity of the initial state, with the
+  tag `MonsterHash-521`, so the two lengths give unrelated digests;
+- claim 2²⁵⁶ against collisions, preimages and second preimages (2¹²⁸ with the
+  32-byte digest). The Lean theorems hold at 2⁵²¹ − 1; the round count comes from
+  v1.0's rule applied to a 2²⁵⁶ target.
+
+v1.0's digests and modes are unchanged.
+
+- `rust/src/v521.rs`: the tier on nine 64-bit limbs, branch-free, zeroized on
+  drop, with a streaming hasher; tests for every vector, the inverse permutation,
+  field arithmetic, rotations and streaming. C ABI `monstercore_hash_521`.
+- `python/mtft/monster_hash_521.py`, the reference; `python/tests/reference_521.json`,
+  its vectors; `python/verify_521.py`, the native-vs-reference check (also in CI).
+- `monstercore.monster_hash_521(data, digest_bytes)` in the Python bridge.
 
 ### Added: the v1.0 modes (monstercore 0.6.0; proposal of 4 December 2026)
 
