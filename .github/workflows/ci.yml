@@ -19,7 +19,7 @@ jobs:
           cargo test --release
 
   bit-exactness:
-    name: Bit-exactness (Rust vs Python, v0.8 and v1.0)
+    name: Bit-exactness (Rust vs Python, v0.8, v1.0 and MonsterHash-521)
     runs-on: ubuntu-latest
     needs: rust
     steps:
@@ -39,3 +39,6 @@ jobs:
       - name: Verify Rust matches the Python reference byte-for-byte (v1.0 modes)
         working-directory: python
         run: python verify_modes.py
+      - name: Verify Rust matches the Python reference byte-for-byte (MonsterHash-521)
+        working-directory: python
+        run: python verify_521.py
